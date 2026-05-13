@@ -32,11 +32,17 @@ export async function getStockEntries(): Promise<StockEntry[]> {
   return snap.docs.map((d) => toStockEntry(d.id, d.data()));
 }
 
+function stripUndefined<T extends object>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, v]) => v !== undefined)
+  ) as Partial<T>;
+}
+
 export async function addStockEntry(data: Omit<StockEntry, 'id'>): Promise<string> {
-  const ref = await addDoc(collection(db, COLLECTION), {
+  const ref = await addDoc(collection(db, COLLECTION), stripUndefined({
     ...data,
     addedAt: Timestamp.fromDate(data.addedAt),
-  });
+  }));
   return ref.id;
 }
 
